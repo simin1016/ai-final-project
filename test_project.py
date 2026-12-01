@@ -79,8 +79,9 @@ def test_amount_boundaries_are_handled_correctly(delivery_settings):
     assert kept == [
         ("2026-03-01", "분식", 0),
         ("2026-03-01", "분식", 79999),
+        ("2026-03-01", "분식", 80000),
     ]
-    assert discarded["범위 밖"] == 2
+    assert discarded["범위 밖"] == 1
 
 
 def test_analysis_outputs_totals_counts_maxima_and_average(
