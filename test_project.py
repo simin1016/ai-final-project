@@ -110,3 +110,20 @@ def test_analysis_outputs_totals_counts_maxima_and_average(
         "중식": "9,000 원",
     }
     assert "전체 평균: 11000.0 원" in output
+
+
+def test_delivery_csv_exists_and_loads(delivery_settings):
+    rows = main.읽기(delivery_settings["파일"])
+    assert len(rows) == 105
+
+
+def test_missing_csv_raises_error(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        main.읽기(tmp_path / "missing.csv")
+
+
+def test_duplicate_orders_are_preserved(delivery_settings):
+    rows = [_row("10000"), _row("10000")]
+    kept, discarded = main.정제(rows, delivery_settings)
+    assert len(kept) == 2
+    assert sum(discarded.values()) == 0
