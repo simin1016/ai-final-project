@@ -1,3 +1,5 @@
+import csv
+
 import config
 import main
 import pytest
@@ -85,8 +87,9 @@ def test_amount_boundaries_are_handled_correctly(delivery_settings):
 
 
 def test_analysis_outputs_totals_counts_maxima_and_average(
-    capsys, delivery_settings
+    capsys, delivery_settings, monkeypatch, tmp_path
 ):
+    monkeypatch.chdir(tmp_path)
     rows = [
         ("2026-03-01", "분식", 10000),
         ("2026-03-02", "분식", 20000),
@@ -110,6 +113,16 @@ def test_analysis_outputs_totals_counts_maxima_and_average(
         "중식": "9,000 원",
     }
     assert "전체 평균: 11000.0 원" in output
+
+    summary_path = tmp_path / "summary.csv"
+    assert summary_path.read_bytes().startswith(b"\xef\xbb\xbf")
+    with open(summary_path, encoding="utf-8-sig", newline="") as f:
+        summary = list(csv.reader(f))
+    assert summary == [
+        ["음식종류", "합계"],
+        ["분식", "30000"],
+        ["중식", "14000"],
+    ]
 
 
 def test_delivery_csv_exists_and_loads(delivery_settings):

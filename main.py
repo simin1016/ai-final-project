@@ -74,10 +74,17 @@ def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
     합계, 건수, 최대 = 묶기(남김)
+    분류별_합계 = sorted(합계, key=lambda k: -합계[k])
+
+    with open("summary.csv", "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow([설정["분류열"], "합계"])
+        for 분류 in 분류별_합계:
+            writer.writerow([분류, 합계[분류]])
 
     print()
     print("[분류별 합계]")
-    for 분류 in sorted(합계, key=lambda k: -합계[k]):
+    for 분류 in 분류별_합계:
         print("  %-12s %10s %s" % (분류, format(합계[분류], ","), 단위))
 
     print()
