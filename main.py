@@ -82,6 +82,12 @@ def 분석하고_출력하기(남김, 설정):
         for 분류 in 분류별_합계:
             writer.writerow([분류, 합계[분류]])
 
+    with open("결과.csv", "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow([설정["분류열"], "합계", "건수", "최댓값"])
+        for 분류 in 분류별_합계:
+            writer.writerow([분류, 합계[분류], 건수[분류], 최대[분류]])
+
     print()
     print("[분류별 합계]")
     for 분류 in 분류별_합계:

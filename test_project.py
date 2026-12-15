@@ -124,6 +124,16 @@ def test_analysis_outputs_totals_counts_maxima_and_average(
         ["중식", "14000"],
     ]
 
+    result_path = tmp_path / "결과.csv"
+    assert result_path.read_bytes().startswith(b"\xef\xbb\xbf")
+    with open(result_path, encoding="utf-8-sig", newline="") as f:
+        result = list(csv.reader(f))
+    assert result == [
+        ["음식종류", "합계", "건수", "최댓값"],
+        ["분식", "30000", "2", "20000"],
+        ["중식", "14000", "2", "9000"],
+    ]
+
 
 def test_delivery_csv_exists_and_loads(delivery_settings):
     rows = main.읽기(delivery_settings["파일"])
